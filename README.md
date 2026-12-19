@@ -7,7 +7,7 @@
 A preview of the platform dashboard, followed by a recording of the end-to-end multi-agent system across its key interfaces:
 
 <p align="center">
-  <img src="assets/dashboard.png" alt="dashboard" width="65%">
+  <img src="assets/dashboard.png" alt="dashboard" width="75%">
 </p>
 
 <p align="center"><a href="demo/demo.mp4"><b>▶ Watch the full demo video</b></a></p>
