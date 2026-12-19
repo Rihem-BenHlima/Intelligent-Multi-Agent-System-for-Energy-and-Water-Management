@@ -2,202 +2,308 @@
 
 > **END-OF-STUDIES INTERNSHIP PROJECT**
 
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat&logo=langchain&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude_Sonnet_5-D97757?style=flat&logo=anthropic&logoColor=white)
-![React](https://img.shields.io/badge/React_18-20232A?style=flat&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat&logo=redis&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
-
 ## Demo
 
-The following recording demonstrates the end-to-end multi-agent platform operating across its key user interfaces:
-
-![Platform Demonstration](assets/demo.gif)
+A preview of the platform dashboard, followed by a recording of the end-to-end multi-agent system across its key interfaces:
 
 <p align="center">
-  <a href="demo/demo.mp4"><b>▶ Watch the full demo video</b></a>
+  <img src="assets/dashboard.png" alt="SFMConnect dashboard" width="65%">
 </p>
+
+<p align="center"><a href="demo/demo.mp4"><b>▶ Watch the full demo video</b></a></p>
+
+---
 
 ## 📌 Project Overview
 
-Modern smart-meter infrastructures capture fine-grained consumption data at sub-minute intervals. However, conventional monitoring systems remain **passive visualizers**: they plot historical consumption but leave future demand planning, drift identification, and operational guidance entirely to human manual analysis.
+Modern smart-meter infrastructures capture fine-grained consumption data at sub-minute intervals. However, conventional monitoring systems remain **passive visualizers**: they plot historical consumption but leave future demand planning, drift identification and operational guidance entirely to human manual analysis.
 
 This project delivers an end-to-end **Intelligent Multi-Agent System (MAS)** that transforms raw utility data into autonomous, actionable intelligence for commercial and institutional facilities:
 
-1. **Predictive Modeling**: Day-ahead (24-hour) horizon forecasting for electricity (kWh) and water (litres) using state-of-the-art Deep Learning and Gradient Boosted Trees.
-2. **Unsupervised Anomaly Detection**: Deep LSTM Autoencoders coupled with dual-signal thresholding (point-level spikes + rolling collective drifts) to catch equipment faults and pipe leaks without requiring pre-labeled training anomalies.
-3. **Explainable AI (XAI)**: Reconstructed baseline attribution translated by Large Language Models (Claude Sonnet 5) into plain-language diagnostic explanations of abnormal consumption.
+1. **Predictive Modeling**: 24h-ahead horizon forecasting for electricity (kWh) and water (litres) using state-of-the-art Deep Learning and Gradient Boosted Trees.
+2. **Unsupervised Anomaly Detection**: Deep LSTM Autoencoders coupled with dual-signal thresholding to catch equipment faults and pipe leaks without requiring pre-labeled training anomalies.
+3. **Explainable AI (XAI)**: Reconstructed baseline attribution translated by Large Language Models into plain-language diagnostic explanations of abnormal consumption.
 4. **Autonomous Multi-Agent Orchestration**: A deterministic state-graph architecture built with LangGraph coordinating specialized deterministic and generative agents over a unified shared state.
-5. **Interactive Full-Stack Platform**: Responsive React/TypeScript dashboard, automated PDF reporting engine, and an interactive natural-language assistant grounded in real-time telemetry.
+5. **Interactive Full-Stack Platform**: Responsive React/TypeScript dashboard, automated PDF reporting engine and an interactive natural-language assistant that answers questions using live meter data.
 
---- 
+---
 
-## 🏛️ System Architecture
+## 🏛 System Architecture
 
-The platform is designed as a **6-Layer Modular Monolith**, ensuring strict decoupling between numerical inference pipelines, generative agents, and persistence services.
+The platform is designed as a **6-Layer Modular Monolith**, ensuring strict decoupling between numerical inference pipelines, generative agents and persistence services.
 
-![System Architecture](assets/architecture.png)
+<p align="center">
+  <img src="assets/architecture.png" alt="System architecture" width="75%">
+</p>
 
 ### Architectural Layers
 
-* **Frontend Layer**: Built with React 18, TypeScript, Tailwind CSS, and Vite. Features interactive time-series charts, tariff tier tracking, anomaly inspection canvases, and an embedded AI conversational interface.
-* **API Routing Layer**: FastAPI asynchronous server providing REST endpoints, session routing, request validation, and OpenAPI documentation.
-* **Multi-Agent Layer (LangGraph)**: Orchestrates tasks as an acyclic state graph. Coordinates six specialized agents via a unified `SharedState` schema.
-* **Service Layer**: Decouples business logic from external dependencies (`DataService` for queries and cache, `LLMService` for Claude API token management, and `WeatherService` for meteorological data).
-* **Persistence Layer**: Relational database (MySQL) for durable entities (readings, user configurations, generated reports) and in-memory cache (Redis) for workflow checkpointing and sub-second analytical retrieval.
-* **Integration Layer**: Ingests telemetry streams and utility tariff rate matrices.
+- **Frontend Layer**: Built with React 18, TypeScript, Tailwind CSS and Vite. Features interactive time-series charts, tariff tier tracking, anomaly charts and an AI chat assistant.
+- **API Routing Layer**: FastAPI asynchronous server providing REST endpoints, session routing, request validation and OpenAPI documentation.
+- **Multi-Agent Layer (LangGraph)**: Orchestrates tasks as an acyclic state graph. Coordinates six specialized agents via a unified `SharedState` schema.
+- **Service Layer**: Decouples business logic from external dependencies (`DataService` for queries and cache, `LLMService` for Claude API token management and `WeatherService` for meteorological data).
+- **Persistence Layer**: Relational database (MySQL) for durable entities (readings, user configurations, generated reports) and in-memory cache (Redis) for workflow checkpointing and sub-second analytical retrieval.
+- **Integration Layer**: Ingests telemetry streams and utility tariff rate tables.
 
 ---
 
 ## 🤖 Multi-Agent Orchestration
 
-Rather than relying on a costly and non-deterministic single LLM orchestrator, execution is coordinated by a **deterministic intent-based router** implemented with **LangGraph**:
-
-```
-[Client Request]
-       │
-       ▼
-┌───────────────────────────────────────────────────────────┐
-│               Deterministic Orchestrator                  │
-└──────┬──────────────────────┬──────────────────────┬──────┘
-       │                      │                      │
-       ▼                      ▼                      ▼
-┌──────────────┐      ┌──────────────┐      ┌──────────────┐
-│  Data Agent  │      │Forecast Agent│      │Anomaly Agent │   ◀── Deterministic
-└──────┬───────┘      └──────┬───────┘      └──────┬───────┘       (No LLM calls)
-       │                     │                     │
-       └──────────────┬──────┴─────────────────────┘
-                      ▼
-             [ Shared State Sync ]
-                      │
-       ┌──────────────┼──────────────────────┐
-       ▼              ▼                      ▼
-┌──────────────┐┌──────────────┐      ┌──────────────┐
-│  Rec. Agent  ││ Report Agent │      │  Chat Agent  │   ◀── Generative
-└──────────────┘└──────────────┘      └──────────────┘       (Claude Sonnet 5)
-```
+Rather than relying on a costly and non-deterministic single LLM orchestrator, execution is coordinated by a **deterministic intent-based router** implemented with **LangGraph**.
 
 | Agent | Processing Type | Core Responsibility |
 |---|---|---|
-| **Data Agent** | Deterministic | Executes SQL retrieval, missing data imputation, and hourly resampling. |
+| **Data Agent** | Deterministic | Retrieves meter data from MySQL and preprocesses it. |
 | **Forecasting Agent** | Deterministic (ML/DL) | Generates 24-hour day-ahead predictions using the selected production model. |
-| **Anomaly Agent** | Deterministic (PyTorch) | Computes reconstruction loss over 24h sliding sequences via LSTM Autoencoder. |
-| **Recommendation Agent**| Generative LLM | Formulates operational energy- and water-saving strategies based on active forecasts and anomalies. |
-| **Report Agent** | Generative LLM | Assembles comprehensive audit documents and triggers programmatic PDF compilation. |
-| **Chat Agent** | Generative LLM | Conversational co-pilot answering natural-language queries grounded in live database telemetry. |
+| **Anomaly Agent** | Deterministic (LSTM Autoencoder) | Computes reconstruction loss over 24h sliding sequences via LSTM Autoencoder. |
+| **Recommendation Agent** | Generative LLM | Gives energy- and water-saving tips based on consumption, forecasts and anomalies. |
+| **Report Agent** | Generative LLM | Generates consumption reports automatically every week or on demand, with PDF export. |
+| **Chat Agent** | Generative LLM | Chat assistant that answers questions about consumption using available data. |
 
-> **Cost & Latency Optimization**: Deterministic agents handle all numerical and data-retrieval steps with 0 token overhead. LLM agents operate with isolated, task-specific system prompts (~450–990 tokens), preventing prompt bloat and keeping per-call inference costs below \$0.01.
-
----
+> **Cost & Latency Optimization**: Deterministic agents handle all numerical and data-retrieval steps with 0 token overhead. LLM agents operate with isolated, task-specific system prompts (~450–990 tokens), preventing prompt bloat and keeping per-call inference costs below $0.01.
 
 ### Walkthrough Highlights
 
-* **Unified Monitoring Dashboard**: Live telemetry tracking for energy (kWh) and water (L/h), utility tariff tier calculations, and 7-day consumption history.
-* **24-Hour Day-Ahead Forecasting**: Real-time evaluation of predicted demand curves against incoming smart-meter streams, enabling proactive load balancing.
-* **Unsupervised Anomaly Detection & XAI**: Visual error-margin tracking from the LSTM Autoencoder, paired with on-the-fly Claude-generated root-cause hypotheses explaining the deviation.
-* **Interactive AI Assistant**: Conversational co-pilot querying the live LangGraph state to answer consumption questions, compute projected costs, and suggest immediate optimization measures.
+- **Unified Monitoring Dashboard**: Live telemetry tracking for energy (kWh) and water (L/h), utility tariff tier calculations and 7-day consumption history.
+- **24-Hour Day-Ahead Forecasting**: Real-time evaluation of predicted demand curves against incoming smart-meter streams, enabling proactive load balancing.
+- **Unsupervised Anomaly Detection & XAI**: Visual error-margin tracking from the LSTM Autoencoder, paired with AI-generated explanations of the likely cause of each anomaly.
+- **Interactive AI Assistant**: Chat assistant that answers consumption questions, estimates costs and suggests ways to save.
 
 ---
 
-## 🔬 Analytical Pipelines & Methodology
+## 🗂 Datasets
 
-### 1. ⚡ Energy Demand Forecasting Pipeline
-* **Telemetry**: ~16,300 hourly observations spanning October 2024 to August 2026.
-* **Feature Engineering (139 features)**:
-  * *Temporal & Calendar*: Sin/Cos cyclic encodings for hour-of-day, day-of-week, month; binary indicators for office working hours, weekends, and national holidays.
-  * *Autoregressive Lags*: Consumption at key seasonal autocorrelation peaks ($t-24$, $t-48$, $t-168$).
-  * *Rolling Statistics*: Rolling means, standard deviations, and min/max over 3h, 6h, 12h, 24h, and 168h windows.
-  * *Exogenous Weather*: Ambient temperature, relative humidity, global solar radiation, and cooling/heating degree days.
-* **Feature Selection**: Rigorous 6-stage reduction pipeline (Pearson correlation filtering, Variance Inflation Factor collinearity pruning, Random Forest Gini ranking, Permutation Importance, Recursive Feature Elimination, and LASSO L1 regularization) distilling 139 variables into the top **52 most predictive features**.
-* **Model Validation**: 5-fold seasonal walk-forward cross-validation covering Summer 2025 through Summer 2026.
+| | ⚡ Energy | 💧 Water |
+|---|---|---|
+| **Source** | Enterprise MySQL database (Voltix smart meter) | Building Data Genome 2 (BDG2), office building |
+| **Period / volume** | Oct 2024 – Aug 2026, ~16,300 hourly values | Jan 2016 – Dec 2017, 17,544 hourly values |
+| **Nature** | Weather-driven: ~0.5 kWh baseload with weekday working-hour peaks, highest in summer (cooling) | Occupancy-driven and zero-inflated (~59% of hours at zero) |
 
-### 2. 💧 Water Demand Forecasting Pipeline
-* **Telemetry**: 17,544 hourly observations from the Building Data Genome 2 (BDG2) office dataset.
-* **Domain Challenge**: Heavily **zero-inflated time series (59% zero hours)** caused by unconsumed nighttime and weekend periods, causing standard percentage metrics (MAPE) to divide by zero and diverge.
-* **Feature Engineering & Selection**: 32 domain features pruned to **15 essential predictors** combining mutual information and XGBoost split importance. The single most predictive feature identified was the learned *hourly occupancy probability profile*.
-* **Evaluation Metrics**: Assessed using scale-independent metrics **MASE** and **RMSSE** against seasonal naïve baselines ($m=168$).
-
-### 3. 🔍 Unsupervised Anomaly Detection Pipeline
-* **Architecture**: LSTM Encoder-Decoder (`batch, 24, 1`) with an empirical latent bottleneck of dimension **12** selected via dimensionality sweep (evaluating dims 2 through 16):
-  $$\text{Encoder: } \text{LSTM}(1 \to 32) \to \text{LSTM}(32 \to 12)$$
-  $$\text{Decoder: } \text{Repeat}(24) \to \text{LSTM}(12 \to 32) \to \text{Linear}(32 \to 1)$$
-* **Training Protocol**: Trained strictly on sanitized normal baseline sequences using Adam optimizer, Cosine Annealing learning rate schedule, and early stopping.
-* **Dual-Signal Calibration**:
-  $$\text{Point Threshold: } \tau_{\text{point}} = \mu_{\text{err}} + k_{\text{point}} \cdot \sigma_{\text{err}}$$
-  $$\text{Smoothed Threshold: } \tau_{\text{smooth}} = \mu_{\text{smooth}} + k_{\text{smooth}} \cdot \sigma_{\text{smooth}}$$
-  * *Energy*: Adaptive rolling 168-hour window calibration ($k_{\text{point}} = 3.5$, $k_{\text{smooth}} = 6.0$) to track evolving seasonal baselines.
-  * *Water*: Fixed out-of-sample baseline calibration ($k_{\text{point}} = 3.0$, $k_{\text{smooth}} = 7.5$) on stable occupancy patterns.
+> The platform works with two smart meters: **Voltix** for electricity and **Droppy** for water. Energy data comes from a Voltix meter. Droppy is still in testing and does not yet have enough history to train models, so the public BDG2 dataset is used for water. Its occupancy-driven pattern matches the enterprise's own water use.
 
 ---
 
-## 🏆 Key Experimental Results
+## 📈 Forecasting Pipeline (Energy & Water)
 
-### ⚡ Energy Forecasting Benchmark (Winning Model)
+Both utilities share one pipeline. The only difference is that **energy additionally uses weather features**.
 
-Evaluated across the chronological holdout test set:
+**1. ETL:** clean the raw data into a continuous hourly series with no missing or negative values.
 
-| Model | Architecture | $R^2$ Score | CV-RMSE | MAE | sMAPE |
-|---|---|---|---|---|---|
-| **BiGRU** 🏆 | 2-Layer Bidirectional GRU (lookback 168h) | **0.900** | **12.09%** | **0.044 kWh** | **6.00%** |
+- *Energy:* cap implausible spikes with season-specific percentiles, aggregate to hourly kWh (poorly covered hours are marked missing, **never zero**), impute by gap length (linear interpolation for gaps < 3 h, same hour/season/day-type historical mean for medium gaps, global seasonal average for gaps > 24 h), then remove remaining outliers with a rolling one-week z-score.
 
-*BiGRU outmatched tree-based ensembles by processing the full 168-hour lookback window as a continuous temporal sequence, capturing sharp occupancy transitions and peak cooling loads.*
+  <p align="center">
+    <img src="assets/energy_profile.png" alt="Energy hourly consumption profile" width="60%"><br>
+    <em>Energy: hourly consumption profile (Oct 2024 – Aug 2026), with higher peaks in summer due to cooling demand</em>
+  </p>
+
+- *Water:* sort and deduplicate; zero runs of **96 h or more** are treated as meter failures and imputed, while shorter zero runs are kept (an office legitimately uses no water off-hours).
+
+  <p align="center">
+    <img src="assets/water_profile.png" alt="Water hourly consumption profile" width="60%"><br>
+    <em>Water: hourly consumption profile (BDG2 office building), with near-zero nights and weekends</em>
+  </p>
+
+**2. Feature engineering:** calendar and cyclic time encodings, working-hour / weekend / holiday flags, lags (up to one week) and rolling statistics. *Energy only:* weather features (temperature, humidity, solar radiation, degree-days, from both observed readings and 24-hour-ahead forecasts).
+
+**3. Feature selection:** some features are redundant and others add noise, so only the features that help are kept, using the training portion only.
+
+**4. Training & evaluation:** Random Forest, XGBoost, LightGBM and CatBoost, plus 2-layer bidirectional **BiGRU** and **BiLSTM** on a lookback window. All splits are chronological and never shuffled. Energy uses 5-fold seasonal walk-forward for the tree models and a chronological 80/20 holdout for the deep models. Water uses a single train/validation/test split, since its data has no seasons.
+
+*Evaluation metrics:*
+
+- **Energy:** R², MAE, CV-RMSE and sMAPE. CV-RMSE is used instead of RMSE because it is a percentage of the mean, so it can be read without knowing the scale of the data. sMAPE is used instead of MAPE because it stays more stable when values are close to zero.
+- **Water:** R², MAE, MASE and RMSSE. The water series is zero-inflated (59% zero hours), so percentage metrics such as MAPE diverge. MASE and RMSSE are scale-independent and are measured against a seasonal-naïve baseline (m=168).
+
+**5. Forecasting:** the best model per utility produces 24-hour day-ahead predictions.
 
 ---
 
-### 💧 Water Forecasting Benchmark (Winning Model)
+## 🎛 Deep Learning Hyperparameter Tuning
 
-Evaluated across the chronological 15% out-of-sample holdout:
+For energy, BiGRU and BiLSTM share an identical core configuration; for water they differ only in hidden units and dropout. The lookback window is fixed from the autocorrelation analysis (168 h energy, 24 h water) and the loss function is chosen for robustness (Huber for energy), so neither is tuned. The remaining hyperparameters are tuned manually through iterative experiments until training and validation losses converge closely without divergence, with early stopping on validation loss.
 
-| Model | Architecture | $R^2$ Score | MAE | MASE | RMSSE |
-|---|---|---|---|---|---|
-| **CatBoost** 🏆 | Gradient Boosted Decision Trees | **0.859** | **27.15 L/h** | **0.483** | **0.451** |
-
-*Both MASE (0.483) and RMSSE (0.451) sit well below 1.0, beating the seasonal-naïve benchmark by over 50%. CatBoost delivered the lowest RMSSE across all candidates, minimizing high-magnitude peak errors.*
-
----
-
-### 🔍 Anomaly Detection Results
-
-| Utility Domain | Validation $R^2$ | Validation MAE | Detection Strategy | Real Anomalies Detected |
+| Hyperparameter | ⚡ Energy BiGRU | ⚡ Energy BiLSTM | 💧 Water BiGRU | 💧 Water BiLSTM |
 |---|---|---|---|---|
-| **Energy** | **0.979** | 0.019 kWh | Adaptive Rolling Threshold | **5 events** (62 anomalous hours) |
-| **Water** | **0.921** | 22.79 L/h | Fixed Baseline Threshold | **6 events** (96 anomalous hours) |
+| Recurrent layers | 2 bidirectional | 2 bidirectional | 2 bidirectional | 2 bidirectional |
+| Hidden units | 64 | 64 | 96 | 64 |
+| Lookback window | 168 h (1 week) | 168 h (1 week) | 24 h | 24 h |
+| Dropout | not reported | not reported | 0.1 | 0.15 |
+| Batch size | 48 | 48 | 64 | 64 |
+| Learning rate | 1e-4 with cosine decay | 1e-4 with cosine decay | 4e-4 | 4e-4 |
+
+
+## 🏆 Forecasting Model Performance
+
+### ⚡ Energy
+
+| Model | R² | CV-RMSE | MAE (kWh) | sMAPE |
+|---|---|---|---|---|
+| **BiGRU** 🏆 | **0.900** | **12.09%** | **0.044** | **6.00%** |
+| BiLSTM | 0.893 | 12.51% | 0.046 | 6.19% |
+| Random Forest | 0.811 | 15.89% | 0.058 | 7.17% |
+| XGBoost | 0.795 | 16.46% | 0.060 | 7.46% |
+| LightGBM | 0.793 | 16.67% | 0.063 | 7.87% |
+| CatBoost | 0.791 | 16.75% | 0.063 | 7.90% |
+
+> BiGRU outperforms the tree ensembles by processing the full 168-hour lookback window as a continuous sequence, capturing sharp occupancy transitions and peak cooling loads.
+
+<p align="center">
+  <img src="assets/energy_forecast_bigru.png" alt="Energy BiGRU forecast" width="75%"><br>
+  <em>Energy BiGRU 24-hour-ahead forecast (blue, with 90% interval) vs. actual load (black); the shaded block on the right is the genuine day-ahead forecast</em>
+</p>
+
+### 💧 Water
+
+| Model | R² | MAE (L/h) | MASE | RMSSE |
+|---|---|---|---|---|
+| **CatBoost** 🏆 | **0.859** | 27.151 | 0.483 | **0.451** |
+| LightGBM | 0.858 | 27.284 | 0.486 | 0.453 |
+| Random Forest | 0.858 | 26.698 | 0.475 | 0.453 |
+| XGBoost | 0.855 | **25.659** | **0.457** | 0.458 |
+| BiLSTM | 0.847 | 27.920 | 0.497 | 0.472 |
+| BiGRU | 0.846 | 28.377 | 0.505 | 0.474 |
+
+> All six models fall in a narrow band (R² 0.846 – 0.859). No single model leads every metric, so **RMSSE** was prioritized for the final choice: its squared-error formulation penalizes large hourly errors more strongly. CatBoost's MASE (0.483) and RMSSE (0.451) sit well below 1.0, beating the seasonal-naïve benchmark by over 50%.
+
+<p align="center">
+  <img src="assets/water_forecast_catboost.png" alt="Water CatBoost forecast" width="75%"><br>
+  <em>Water CatBoost 24-hour-ahead forecast vs. actual use: it reproduces the on/off occupancy pattern and predicts near-zero weekends</em>
+</p>
 
 ---
 
-### 🧠 Explainable AI in Operation
+## 🚨 Unsupervised Anomaly Detection
 
-Rather than surfacing opaque alert banners, the system translates mathematical autoencoder residuals into contextual operational diagnoses:
+Two types of anomalies are detected: **point anomalies** (sudden spikes or dips) and **collective anomalies** (sustained drifts such as leaks or stuck equipment).
 
-> **Example Diagnostic**:
-> *"On July 13th at 14:00, active energy draw spiked to **1.85 kWh**, exceeding the model's reconstructed expected baseline of **0.92 kWh** ($\Delta = +101\%$, error margin $3.76\times$ above threshold). The sustained 22-hour duration during non-operational hours suggests an unmanaged HVAC chiller override or baseload control failure."*
+**Architecture:** LSTM Encoder-Decoder `(batch, 24, 1)` with an empirical latent bottleneck of dimension 12 selected via dimensionality sweep (evaluating dims 2 through 16):
+
+```text
+Encoder: LSTM(1 → 32) → LSTM(32 → 12)
+Decoder: Repeat(24) → LSTM(12 → 32) → Linear(32 → 1)
+```
+
+**Training Protocol:** Trained strictly on sanitized normal baseline sequences using Adam optimizer, Cosine Annealing learning rate schedule and early stopping.
+
+**Dual-Signal Calibration:**
+
+- Point threshold: `τ_point = μ_err + k_point · σ_err`
+- Smoothed threshold: `τ_smooth = μ_smooth + k_smooth · σ_smooth`
+- **Energy:** adaptive rolling 168-hour window calibration (`k_point = 3.5`, `k_smooth = 6.0`) to track evolving seasonal baselines.
+- **Water:** fixed out-of-sample baseline calibration (`k_point = 3.0`, `k_smooth = 7.5`) on stable occupancy patterns.
+
+**Choosing k:** the hourly error catches point anomalies and the 4-hour smoothed error catches collective ones. The smoothed k is higher so that only persistent deviations trigger it. A higher k gives fewer, more significant alerts; a lower k is more sensitive but produces more false positives. Both were tuned per utility on the validation set.
 
 ---
 
-### ⏱️ System Latency & Quality Metrics
+## 📊 Anomaly Detection Pipeline
+
+### Step 1: Two-path ETL
+
+Two ETL paths are built from the same hourly series (insufficient-coverage hours are marked missing, never zero):
+
+- **Clean path (training):** spikes and outliers are removed, missing values imputed and the result smoothed, so it represents normal consumption. The autoencoder learns from this series only.
+- **Raw path (detection):** only coverage gaps are filled, so noise and genuine anomalies (leaks, spikes) are preserved and the model is evaluated on realistic, uncleaned data. For water, zero-consumption hours (59%) are kept as valid measurements, not missing data.
+
+### Step 2: Training
+
+The final 15% of each series is kept as the test set; the remaining 85% is split 70% training / 15% validation. The validation set drives early stopping, latent-dimension selection and threshold calibration. Both utilities use the same architecture (LSTM 1→32→12 encoder, 12-dimensional bottleneck, MSE reconstruction loss). On 24 h windows of the clean path, the autoencoder learns to reconstruct normal consumption.
+
+| Setting | ⚡ Energy | 💧 Water |
+|---|---|---|
+| Optimizer | Adam | Adam |
+| Initial learning rate | 2e-3 | 1e-3 |
+| Weight decay | 1e-4 | 1e-4 |
+| Batch size | 32 | 128 |
+| Max epochs | 200 | 250 |
+| LR schedule | Cosine annealing with warmup | Cosine annealing |
+| Gradient clipping | max norm 1.0 | max norm 1.0 |
+| Early stopping | Validation loss | Validation loss, patience 15 |
+| Seed | 42 | 42 |
+
+The latent dimension is 12, chosen by a sweep from 2 to 16.
+
+Both autoencoders converge to a stable plateau with a small train/validation gap.
+
+**⚡ Energy:** early stopping selected epoch **96** (validation MSE 0.0180).
+
+<p align="center">
+  <img src="assets/energy_ae_training.png" alt="Energy autoencoder training" width="50%"><br>
+  <em>Energy autoencoder training</em>
+</p>
+
+**💧 Water:** early stopping selected epoch **241** (validation MSE 0.0745).
+
+<p align="center">
+  <img src="assets/water_ae_training.png" alt="Water autoencoder training" width="50%"><br>
+  <em>Water autoencoder training</em>
+</p>
+
+### Step 3: Reconstruction results
+
+**⚡ Energy**
+
+| Set | R² | MAE | RMSE | MAPE |
+|---|---|---|---|---|
+| Training | 0.9818 | 0.0183 kWh | 0.0291 kWh | 2.67% |
+| Validation | 0.9791 | 0.0188 kWh | 0.0277 kWh | 2.90% |
+
+**💧 Water**
+
+| Set | R² | MAE | RMSE | MAPE |
+|---|---|---|---|---|
+| Training | 0.9378 | 19.73 L/h | 33.28 L/h | 28.66% |
+| Validation | 0.9210 | 22.79 L/h | 40.56 L/h | 28.85% |
+
+Both autoencoders reconstruct normal consumption closely, with a small train/validation gap, so they generalize well rather than memorize.
+
+### Step 4: Detection results
+
+The trained autoencoder is applied to the raw path. An hour is flagged when either the hourly error (point signal) or its 4-hour rolling mean (smoothed signal) exceeds its threshold, and consecutive flagged hours form one event.
+
+**⚡ Energy:** 5 events and 62 anomalous hours with the adaptive threshold. The strongest, 13–14 July (22 h), is a sustained deviation during non-operational hours.
+
+<p align="center">
+  <img src="assets/energy_anomaly_detection.png" alt="Energy anomaly detection" width="75%"><br>
+  <em>Energy: hourly error vs. adaptive point threshold (top) and 4-hour smoothed error vs. adaptive threshold (bottom)</em>
+</p>
+
+**💧 Water:** 6 events and 96 anomalous hours with the fixed threshold. A few isolated spikes appear in late October and one long sustained event, 13–15 December (62 h), stands out.
+
+<p align="center">
+  <img src="assets/water_anomaly_detection.png" alt="Water anomaly detection" width="75%"><br>
+  <em>Water: error vs. fixed point threshold (top) and smoothed error vs. fixed threshold (bottom)</em>
+</p>
+
+---
+
+## 🔍 Explainable AI in Operation
+
+Rather than surfacing opaque alert banners, the system translates mathematical autoencoder residuals into contextual operational diagnoses. For each event, the hour with the highest error is compared with the autoencoder's expected value and a plain-language explanation states what happened, how far it deviates from normal and its likely cause:
+
+> **Example Diagnostic:** "On July 13th at 14:00, active energy draw spiked to 1.85 kWh, exceeding the model's reconstructed expected baseline of 0.92 kWh (Delta = +101%, error margin 3.76× above threshold). The sustained 22-hour duration during non-operational hours suggests an unmanaged HVAC chiller override or baseload control failure."
+
+---
+
+## ⏱ System Latency & Quality Metrics
 
 All metrics experimentally measured on the fully deployed containerized stack:
 
 | Request Category | Target SLA | Measured Latency | Operational Status |
 |---|---|---|---|
-| **API Health Ping** | $< 1.0\text{ s}$ | $0.001\text{ s} - 0.020\text{ s}$ | ✅ Met |
-| **Cached Analytics Lookup** | $< 1.0\text{ s}$ | $0.008\text{ s} - 0.640\text{ s}$ | ✅ Met |
-| **Cold-Start ML Inference** | $< 5.0\text{ s}$ | $0.820\text{ s} - 4.440\text{ s}$ | ✅ Met |
-| **LLM Generative Response** | $< 4.0\text{ s}$ | $2.820\text{ s} - 5.100\text{ s}$ | ⚠️ Context-assembly bound |
-| **Dashboard Initial Render (Cached)** | $< 2.0\text{ s}$ | $0.820\text{ s}$ | ✅ Met |
+| API Health Ping | < 1.0 s | 0.001 s – 0.020 s | ✅ Met |
+| Cached Analytics Lookup | < 1.0 s | 0.008 s – 0.640 s | ✅ Met |
+| Cold-Start ML Inference | < 5.0 s | 0.820 s – 4.440 s | ✅ Met |
+| LLM Generative Response | < 4.0 s | 2.820 s – 5.100 s | ⚠ Context-assembly bound |
+| Dashboard Initial Render (Cached) | < 2.0 s | 0.820 s | ✅ Met |
 
 ---
 
 ## 🚀 Deployment & Quick Start
 
-The entire multi-tier environment (Frontend, FastAPI Backend, MySQL 8.0, Redis 7.0, and Adminer) is provisioned via Docker Compose with health checks and network isolation.
+The entire multi-tier environment (Frontend, FastAPI Backend, MySQL 8.0, Redis 7.0 and Adminer) is provisioned via Docker Compose with health checks and network isolation.
 
-### 1. Clone & Environment Setup
+**1. Clone & Environment Setup**
 
 ```bash
 git clone <repository_url>
@@ -209,7 +315,7 @@ cp .env.example .env
 
 Configure your secrets inside `.env`:
 
-```ini
+```env
 MYSQL_ROOT_PASSWORD=your_secure_root_password
 MYSQL_PASSWORD=your_secure_db_password
 REDIS_PASSWORD=your_secure_redis_password
@@ -217,7 +323,7 @@ ANTHROPIC_API_KEY=your_claude_api_key
 VITE_API_URL=http://localhost:8000
 ```
 
-### 2. Launch the Stack
+**2. Launch the Stack**
 
 ```bash
 # Build and run containers in detached mode
@@ -227,19 +333,22 @@ docker-compose up -d
 docker-compose logs -f backend
 ```
 
-### 3. Service Endpoints
+**3. Service Endpoints**
 
 | Component | Endpoint | Description |
 |---|---|---|
-| **Web Dashboard** | [http://localhost:3000](http://localhost:3000) | Interactive React Application |
-| **REST API Documentation** | [http://localhost:8000/docs](http://localhost:8000/docs) | Swagger / OpenAPI UI |
-| **Redis Cache UI** | [http://localhost:8001](http://localhost:8001) | RedisInsight Dashboard |
-| **Database Administration** | [http://localhost:8080](http://localhost:8080) | Adminer *(Optional profile: `--profile tools`)* |
+| Web Dashboard | http://localhost:3000 | Interactive React Application |
+| REST API Documentation | http://localhost:8000/docs | Swagger / OpenAPI UI |
+| Redis Cache UI | http://localhost:8001 | RedisInsight Dashboard |
+| Database Administration | http://localhost:8080 | Adminer (Optional profile: `--profile tools`) |
 
 ---
 
 ## 🔒 Security & Best Practices
 
-* **Loopback Binding**: Every service port is bound strictly to `127.0.0.1` preventing inadvertent external exposure.
-* **Zero Credential Hardcoding**: Complete separation of secrets via environment variables mounted read-only at runtime.
-* **Deterministic Isolation**: Strict architectural barrier ensuring user SQL databases cannot be directly accessed by generative LLM components.
+- **Loopback Binding:** every service port is bound strictly to `127.0.0.1`, preventing inadvertent external exposure.
+- **Zero Credential Hardcoding:** complete separation of secrets via environment variables mounted read-only at runtime.
+- **Deterministic Isolation:** strict architectural barrier ensuring user SQL databases cannot be directly accessed by generative LLM components.
+| Loss | Huber (δ = 0.5) | Huber (δ = 0.5) | MSE | MSE |
+
+---
