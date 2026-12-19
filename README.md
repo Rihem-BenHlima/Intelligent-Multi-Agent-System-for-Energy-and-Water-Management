@@ -7,7 +7,7 @@
 A preview of the platform dashboard, followed by a recording of the end-to-end multi-agent system across its key interfaces:
 
 <p align="center">
-  <img src="assets/dashboard.png" alt="dashboard" width="75%">
+  <img src="assets/dashboard.png" alt="dashboard" width="90%">
 </p>
 
 <p align="center"><a href="demo/demo.mp4"><b>▶ Watch the full demo video</b></a></p>
@@ -33,7 +33,7 @@ This project delivers an end-to-end **Intelligent Multi-Agent System (MAS)** tha
 The platform is designed as a **6-Layer Modular Monolith**, ensuring strict decoupling between numerical inference pipelines, generative agents and persistence services.
 
 <p align="center">
-  <img src="assets/architecture.png" alt="System architecture" width="75%">
+  <img src="assets/architecture.png" alt="System architecture" width="90%">
 </p>
 
 ### Architectural Layers
