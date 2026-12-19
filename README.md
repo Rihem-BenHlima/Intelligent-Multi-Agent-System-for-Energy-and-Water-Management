@@ -92,14 +92,14 @@ Both utilities share one pipeline. The only difference is that **energy addition
 - *Energy:* cap implausible spikes with season-specific percentiles, aggregate to hourly kWh (poorly covered hours are marked missing, **never zero**), impute by gap length (linear interpolation for gaps < 3 h, same hour/season/day-type historical mean for medium gaps, global seasonal average for gaps > 24 h), then remove remaining outliers with a rolling one-week z-score.
 
   <p align="center">
-    <img src="assets/Hourly_energy_consumption.png" alt="Energy Hourly energy consumption" width="60%"><br>
+    <img src="assets/Hourly_energy_consumption.png" alt="Energy Hourly energy consumption" width="70%"><br>
     <em>Energy: hourly consumption profile (Oct 2024 – Aug 2026), with higher peaks in summer due to cooling demand</em>
   </p>
 
 - *Water:* sort and deduplicate; zero runs of **96 h or more** are treated as meter failures and imputed, while shorter zero runs are kept (an office legitimately uses no water off-hours).
 
   <p align="center">
-    <img src="assets/Water_hourly_consumption.png" alt="Water hourly consumption profile" width="60%"><br>
+    <img src="assets/Water_hourly_consumption.png" alt="Water hourly consumption profile" width="70%"><br>
     <em>Water: hourly consumption profile (BDG2 office building), with near-zero nights and weekends</em>
   </p>
 
